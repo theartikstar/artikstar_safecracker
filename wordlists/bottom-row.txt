@@ -1,0 +1,46 @@
+# name: Bottom row (+ home row)
+# difficulty: 2 - Medium
+# language: english
+# Words that use Z X C V B N M a lot, plus home-row letters
+cab
+can
+man
+van
+fan
+ban
+jam
+ham
+nab
+mad
+bad
+dab
+max
+lamb
+calm
+snack
+black
+slam
+clam
+band
+hand
+land
+sand
+mask
+small
+flank
+bank
+scan
+cabs
+madam
+banana
+cabana
+jazz
+mall
+vans
+fang
+gnash
+blank
+scam
+lamb
+balm
+calf

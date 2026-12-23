@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Safecracker — Keyboard Test</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .wrap { max-width: 1000px; margin: 0 auto; padding: 1rem; }
+    .row { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; margin: .6rem 0; }
+    .seg .btn.active { background: var(--accent); }
+    #practice { font-size: 1.2rem; }
+    .log { background: #0f172a; color: #e2e8f0; font-family: ui-monospace, Menlo, monospace; font-size: .8rem;
+      border-radius: 12px; padding: .5rem; height: 320px; overflow: auto; white-space: pre; }
+    .log .keydown { color: #93c5fd; } .log .keyup { color: #64748b; }
+    .log .beforeinput { color: #fde68a; } .log .input { color: #86efac; }
+    .log .comp { color: #f9a8d4; } .log .warn { color: #fca5a5; font-weight: 700; }
+    .hint { opacity: .85; font-size: .95rem; }
+    .lastkey { font-size: 1.1rem; background: rgba(255,255,255,.1); padding: .4em .8em; border-radius: 10px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>⌨️ Keyboard test</h1>
+  <p class="hint">Tap the box and type. In Armenian mode each key should type ONE Armenian letter, once.
+    Try every key on the number row and the punctuation keys ( - = [ ] ; ' ` , . / \ ).
+    Glowing key = the next key needed for the practice word.</p>
+
+  <div class="row">
+    <span class="seg" id="modeSeg">
+      <button class="btn small active" data-mode="armenian">Armenian (Phonetic)</button>
+      <button class="btn small" data-mode="english">English</button>
+    </span>
+    <label><input type="checkbox" id="debugToggle"> Debug log</label>
+  </div>
+
+  <div class="row">
+    <label>Practice word:</label>
+    <select id="practice">
+      <option value="">(free typing)</option>
+      <option>էթփձջւևրչճժ</option>
+      <option>խծշ</option>
+      <option>քոեռտըւիօպ</option>
+      <option>ասդֆգհյկլ</option>
+      <option>զղցվբնմ</option>
+      <option>Երևան</option>
+      <option>Հայաստան</option>
+      <option>ժամ ճաշ չորս</option>
+    </select>
+  </div>
+
+  <div id="targetTiles" class="code-word"></div>
+  <input id="testInput" class="type-input" type="text" placeholder="Tap here and type…">
+  <div class="row"><span class="lastkey" id="lastKey">Last key: –</span>
+    <button class="btn small" id="clearBtn">Clear text</button></div>
+
+  <div id="oskBox" style="margin:1rem 0"></div>
+
+  <div id="debugBox" class="hidden">
+    <div class="row">
+      <button class="btn small" id="copyLog">📋 Copy log</button>
+      <button class="btn small" id="clearLog">🗑 Clear log</button>
+      <span class="hint">Lines in <span style="color:#fca5a5">red</span> = the browser tried to insert something itself (that's OK — it gets cancelled or converted).</span>
+    </div>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+
+<script src="/js/armenianPhonetic.js"></script>
+<script src="/js/textMatch.js"></script>
+<script src="/js/typingBox.js"></script>
+<script src="/js/onscreenKeyboard.js"></script>
+<script src="/js/keyboardTest.js"></script>
+</body>
+</html>

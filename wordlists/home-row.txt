@@ -1,0 +1,50 @@
+# name: Home row only
+# difficulty: 1 - Easy
+# language: english
+# Only the keys A S D F G H J K L ( ; )
+ask
+add
+all
+dad
+sad
+had
+has
+gas
+lad
+ash
+fad
+jag
+lag
+sag
+fall
+hall
+half
+glad
+flag
+dash
+lash
+sash
+hash
+alas
+lads
+dads
+asks
+adds
+fads
+lags
+jags
+gall
+falls
+halls
+flash
+glass
+salad
+shall
+flask
+salsa
+galas
+flags
+slash
+alfalfa
+flasks
+salads

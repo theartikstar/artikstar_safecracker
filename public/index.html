@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Safecracker — Player</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    /* ----- Player page layout ----- */
+    .wrap { max-width: 960px; margin: 0 auto; padding: 1rem; min-height: 100vh; display: flex; flex-direction: column; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: .6rem; }
+    .me { font-family: var(--stencil); font-size: 1.3rem; letter-spacing: .04em; }
+    .team-badge { padding: .3em .9em; border-radius: 8px; font-family: var(--stencil); color: #fff;
+      text-shadow: 0 1px 2px rgba(0,0,0,.6); box-shadow: inset 0 0 0 2px rgba(255,255,255,.35), 0 3px 0 rgba(0,0,0,.4); }
+    .screen { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 1rem; }
+    .join-card { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: .8rem; }
+    .join-card input { font-size: 1.6rem; padding: .5em; text-align: center; }
+    .join-card .btn { font-size: 1.5rem; }
+    .join-door { width: 230px; }
+    .error-msg { color: #fca5a5; font-weight: 700; min-height: 1.2em; }
+    .your-turn { font-family: var(--stencil); font-size: 3.4rem; color: var(--gold); letter-spacing: .04em;
+      text-shadow: 0 4px 0 #6b4f12, 0 0 30px rgba(250,204,21,.45); animation: bounce .5s infinite alternate; }
+    .turn-sub { font-family: var(--label); letter-spacing: .25em; text-transform: uppercase; color: var(--steel-light); }
+    .line-up { font-family: var(--label); font-size: 1.7rem; font-weight: 700; letter-spacing: .03em; }
+    .wait-box { display: flex; align-items: center; gap: 2rem; flex-wrap: wrap; justify-content: center; }
+    .wait-box .safe-card { width: 280px; }
+    #dock { width: 100%; display: flex; flex-direction: column; align-items: center; gap: .8rem; }
+    #dock.parked { position: fixed; bottom: 0; left: 0; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }
+    #oskBox { margin-top: .6rem; }
+    #tapHint { position: fixed; inset: 0; background: rgba(10,12,16,.88); z-index: 50; display: flex; align-items: center;
+      justify-content: center; font-family: var(--stencil); font-size: 2rem; color: var(--gold); text-align: center; padding: 1rem; }
+    .flash-good { animation: flashGood .7s; }
+    @keyframes flashGood { 0% { box-shadow: inset 0 0 0 100vmax rgba(74,222,128,.35); } 100% { box-shadow: none; } }
+
+    /* ----- Typing test (Monkeytype style) ----- */
+    #testScreen { justify-content: flex-start; padding-top: 6vh; }
+    .test-wrap { width: 100%; max-width: 900px; text-align: left; }
+    .test-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: .4rem; }
+    .test-timer { font-family: var(--mono); font-size: 2.4rem; color: var(--gold); font-weight: 500; }
+    .test-title { font-family: var(--label); letter-spacing: .3em; text-transform: uppercase; color: var(--steel-light); font-size: .9rem; }
+    .countdown { font-family: var(--stencil); font-size: 9rem; color: var(--gold); text-align: center; }
+    .result { display: flex; gap: 3rem; justify-content: center; align-items: flex-end; margin: 1rem 0; }
+    .result .k { font-family: var(--mono); color: var(--steel-light); font-size: 1.6rem; }
+    .result .v { font-family: var(--mono); color: var(--gold); font-size: 4.5rem; line-height: 1; }
+    .test-hint { color: var(--steel-light); font-family: var(--mono); font-size: .95rem; margin-top: .8rem; text-align: center; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ========== JOIN ========== -->
+  <section id="joinView" class="screen">
+    <div class="logo">SAFECRACKER<small>First Bank of Typing · Vault Level B2</small></div>
+    <div id="joinDoor" class="join-door"></div>
+    <div class="panel-steel join-card">
+      <input id="nameInput" class="field" placeholder="Your name" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false">
+      <input id="codeInput" class="field lcd-field" placeholder="Game code" maxlength="4" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false">
+      <button id="joinBtn" class="btn primary">Join the crew 🔓</button>
+      <div id="joinError" class="error-msg"></div>
+    </div>
+  </section>
+
+  <!-- ========== IN THE GAME ========== -->
+  <section id="gameView" class="hidden" style="flex:1; display:flex; flex-direction:column;">
+    <div class="top">
+      <div class="me">🕵️ <span id="myName"></span></div>
+      <div id="teamBadge" class="team-badge hidden"></div>
+    </div>
+
+    <!-- Lobby -->
+    <div id="lobbyScreen" class="screen">
+      <div class="stencil-title">You're in the crew!</div>
+      <div id="lobbyTeam" class="line-up"></div>
+      <div class="muted">Watch the big screen. The heist starts soon.</div>
+      <div id="lobbyStats" class="my-stats hidden"></div>
+    </div>
+
+    <!-- Typing test -->
+    <div id="testScreen" class="screen hidden">
+      <div id="testCountdown" class="countdown hidden"></div>
+      <div id="testRunning" class="test-wrap hidden">
+        <div class="test-head"><span class="test-timer" id="testTimer">60</span><span class="test-title">security check · typing test</span></div>
+        <div id="flowBox"></div>
+        <div class="test-hint">type the words · <b>space</b> = next word · fix mistakes with <b>backspace</b></div>
+      </div>
+      <div id="testFinished" class="hidden" style="text-align:center">
+        <div class="test-title">time's up</div>
+        <div id="testResult" class="result"><div><div class="k">calculating…</div></div></div>
+      </div>
+    </div>
+
+    <!-- Round: my turn -->
+    <div id="turnScreen" class="screen hidden">
+      <div class="your-turn">YOUR TURN!</div>
+      <div class="turn-sub" id="turnSub">enter the secret code</div>
+      <div class="keypad">
+        <div class="keypad-leds" id="turnLeds"></div>
+        <div id="turnWord" class="code-word"></div>
+      </div>
+    </div>
+
+    <!-- Round: waiting -->
+    <div id="waitScreen" class="screen hidden">
+      <div class="wait-box">
+        <div id="mySafe"></div>
+        <div id="waitLine" class="line-up" style="max-width:360px"></div>
+      </div>
+    </div>
+
+    <!-- Round over -->
+    <div id="overScreen" class="screen hidden">
+      <div id="overWinner" class="stencil-title"></div>
+      <div id="overImproved" class="line-up"></div>
+      <div id="overStats" class="my-stats hidden"></div>
+      <div class="muted">Wait for the next round…</div>
+    </div>
+
+    <!-- The typing box (always in the page, so it keeps the keyboard) -->
+    <div id="dock" class="parked">
+      <input id="typeInput" class="type-input" type="text">
+    </div>
+    <div id="oskBox" class="hidden"></div>
+
+    <div id="footerStats" class="my-stats hidden" style="align-self:center; margin-top:1rem"></div>
+  </section>
+</div>
+
+<div id="tapHint" class="hidden">👆 Tap here to start typing</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/armenianPhonetic.js"></script>
+<script src="/js/textMatch.js"></script>
+<script src="/js/typingBox.js"></script>
+<script src="/js/onscreenKeyboard.js"></script>
+<script src="/js/flowText.js"></script>
+<script src="/js/safeView.js"></script>
+<script src="/js/sounds.js"></script>
+<script src="/js/player.js"></script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+# name: Short sentences
+# difficulty: 4 - Hardest
+# language: english
+The cat is fast.
+I like red apples.
+We play in the park.
+The sun is hot.
+My dog can jump.
+Open the safe now.
+The code is secret.
+Birds can fly high.
+I read a good book.
+We love to type.
+The moon is bright.
+Fish swim in the sea.
+Lock the door, please.
+She has a blue hat.
+He runs very fast.
+The safe is open!
+Turn the dial slowly.
+Snow is cold and white.
+I have two pencils.
+Our team is strong.
+The key is gold.
+Frogs jump in ponds.
+Count to ten now.
+We found the treasure.
+Pizza is my favorite.
+The bus is yellow.
+Tigers have stripes.
+Mountains are tall.
+Drink some water.
+Be kind to friends.
+The bank vault is very big.
+We crack the safe together.
+My little brother likes to sing.
+Please pass me the red pencil.
+The game starts in one minute.
+A green frog sat on a log.
+We saw a rainbow after the rain.
+My favorite color is purple.
+The clock on the wall is fast.
+Practice makes us better every day.
